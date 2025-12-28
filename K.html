@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار كيمياء 3 - تدريبات</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            padding: 20px;
+            text-align: right;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .question-card {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .options {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+            color: white;
+        }
+        .btn-true { background-color: #3498db; }
+        .btn-false { background-color: #e67e22; }
+        
+        .btn-true:hover { background-color: #2980b9; }
+        .btn-false:hover { background-color: #d35400; }
+
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+            font-size: 14px;
+        }
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .score-board {
+            text-align: center;
+            font-size: 20px;
+            margin-top: 20px;
+            font-weight: bold;
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>اختبار ذاتي: كيمياء 3</h2>
+    <p style="text-align: center; color: #7f8c8d;">أجب بـ (صح) أو (خطأ) على العبارات التالية:</p>
+    
+    <div id="quiz-area"></div>
+    <div class="score-board" id="score">النتيجة: 0 / 10</div>
+    <button onclick="location.reload()" style="margin-top: 20px; background: #333; width: 100%;">إعادة الاختبار</button>
+</div>
+
+<script>
+    const questions = [
+        {
+            text: "1. يتم التعبير عن التركيز كميًا باستعمال كلمة 'مركز' أو 'مخفف'.",
+            isTrue: false,
+            note: "تصحيح: هذا تعبير وصفي، أما الكمي يكون بالأرقام."
+        },
+        {
+            text: "2. المولالية يرمز له برمز (M).",
+            isTrue: false,
+            note: "تصحيح: يرمز للمولالية بـ (m)، أما (M) للمولارية."
+        },
+        {
+            text: "3. الدم مثال على المخلوط الغروي.",
+            isTrue: true,
+            note: "إجابة صحيحة."
+        },
+        {
+            text: "4. يحتوي المحلول غير المشبع على كمية من مذاب أقل مما في المحلول المشبع عند نفس الظروف.",
+            isTrue: true,
+            note: "إجابة صحيحة."
+        },
+        {
+            text: "5. كلما زادت درجة الحرارة قلت ذائبية الغاز.",
+            isTrue: true,
+            note: "إجابة صحيحة (علاقة عكسية للغازات)."
+        },
+        {
+            text: "6. من العوامل المؤثرة في الذوبان التحريك.",
+            isTrue: true,
+            note: "إجابة صحيحة (التحريك، مساحة السطح، الحرارة)."
+        },
+        {
+            text: "7. النسبة المئوية بدلالة الكتلة هي نسبة المذاب إلى المحلول.",
+            isTrue: true,
+            note: "إجابة صحيحة."
+        },
+        {
+            text: "8. يظهر تأثير تندال في المخاليط الغروية.",
+            isTrue: true,
+            note: "إجابة صحيحة (تشتت الضوء)."
+        },
+        {
+            text: "9. تقاس كتلة المذيب في المولالية بالجرام (g).",
+            isTrue: false,
+            note: "تصحيح: تقاس كتلة المذيب بالكيلوجرام (kg)."
+        },
+        {
+            text: "10. يمكن التميز بين المذيب والمذاب في المحلول بالنظر.",
+            isTrue: false,
+            note: "تصحيح: المحلول مخلوط متجانس لا يمكن التمييز بين مكوناته."
+        }
+    ];
+
+    let score = 0;
+    const quizContainer = document.getElementById('quiz-area');
+    const scoreDisplay = document.getElementById('score');
+
+    questions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        
+        card.innerHTML = `
+            <div class="question-text">${q.text}</div>
+            <div class="options">
+                <button class="btn-true" onclick="checkAnswer(${index}, true, this)">✔ صح</button>
+                <button class="btn-false" onclick="checkAnswer(${index}, false, this)">✖ خطأ</button>
+            </div>
+            <div id="feedback-${index}" class="feedback"></div>
+        `;
+        quizContainer.appendChild(card);
+    });
+
+    function checkAnswer(index, userChoice, btnElement) {
+        const q = questions[index];
+        const feedbackEl = document.getElementById(`feedback-${index}`);
+        const parentButtons = btnElement.parentElement.getElementsByTagName('button');
+
+        // تعطيل الأزرار بعد الإجابة
+        for(let btn of parentButtons) {
+            btn.disabled = true;
+            btn.style.opacity = "0.5";
+        }
+
+        feedbackEl.style.display = 'block';
+
+        if (userChoice === q.isTrue) {
+            // إجابة صحيحة
+            score++;
+            feedbackEl.className = 'feedback correct';
+            feedbackEl.innerHTML = `<strong>أحسنت!</strong> ${q.note}`;
+            btnElement.style.opacity = "1"; // إبقاء زر الاختيار واضح
+        } else {
+            // إجابة خاطئة
+            feedbackEl.className = 'feedback wrong';
+            feedbackEl.innerHTML = `<strong>خطأ!</strong> ${q.note}`;
+        }
+
+        scoreDisplay.innerText = `النتيجة: ${score} / 10`;
+    }
+</script>
+
+</body>
+</html>
